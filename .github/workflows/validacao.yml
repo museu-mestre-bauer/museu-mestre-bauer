@@ -1,0 +1,43 @@
+name: Validar integração
+on:
+  pull_request:
+    paths:
+      - 'web/**'
+      - 'cloudflare/**'
+      - 'dotnet/**'
+      - '*.go'
+      - 'go.mod'
+      - 'wrangler.jsonc'
+      - 'package*.json'
+      - '.github/workflows/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: validacao-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - run: npm ci
+      - run: npm test
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+      - run: npm exec -- wrangler deploy --dry-run --outdir /tmp/bauer-worker
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+      - run: go test ./...
+      - run: dotnet build dotnet/Windows/Acervo.Windows.csproj -c Release -r win-x64

@@ -1,0 +1,21 @@
+{
+  "name": "museu-mestre-bauer",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node cloudflare/scripts/build.mjs",
+    "dev": "npm run build && wrangler dev --ip 127.0.0.1 --port 8787",
+    "db:local": "npm run build && wrangler d1 migrations apply DB --local",
+    "test": "npm run build && node --test cloudflare/test/*.test.mjs",
+    "deploy:production": "npm run build && node cloudflare/scripts/deploy.mjs --apply",
+    "catalog": "node cloudflare/scripts/catalog.mjs"
+  },
+  "devDependencies": {
+    "miniflare": "5.20261127.1-beta",
+    "stream-json": "3.9.0",
+    "wrangler": "4.169.1"
+  }
+}

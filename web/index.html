@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Catálogo do acervo do Museu Mestre Bauer">
+  <title>Acervo | Museu Mestre Bauer</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Ir para o acervo</a>
+<div class="app-shell" id="shell">
+  <aside class="sidebar" aria-label="Menu principal">
+    <div class="brand"><img id="museum-logo" alt="" hidden><span class="brand-name">Museu <br>Mestre Bauer</span></div>
+    <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-controls="navigation" aria-expanded="true" aria-label="Recolher menu"><span data-icon="sidebar"></span><span class="nav-label">Recolher menu</span></button>
+    <nav id="navigation" aria-label="Áreas do aplicativo">
+      <a class="nav-item current" href="#main" aria-current="page" aria-label="Acervo" title="Acervo"><span data-icon="grid"></span><span class="nav-label">Acervo</span></a>
+      <button class="nav-item" id="export" type="button" aria-label="Exportar CSV" title="Exportar CSV" disabled><span data-icon="file"></span><span class="nav-label">Exportar CSV</span></button>
+      <button class="nav-item" id="backup" type="button" aria-label="Baixar backup" title="Baixar backup" disabled><span data-icon="download"></span><span class="nav-label">Baixar backup</span></button>
+    </nav>
+  </aside>
+  <main id="main" tabindex="-1">
+    <header class="page-header">
+      <div><p class="eyebrow">Museu de História da Tecnologia do CIMOL</p><h1>Acervo museológico</h1></div>
+      <button id="new" class="primary" type="button" disabled><span data-icon="plus"></span>Cadastrar item</button>
+    </header>
+    <section class="metrics" aria-label="Indicadores do acervo">
+      <div><span class="metric-icon" data-icon="archive"></span><p><small>Itens cadastrados</small><strong id="total">—</strong></p></div>
+      <div><span class="metric-icon" data-icon="tag"></span><p><small>Categorias</small><strong id="categories">—</strong></p></div>
+      <div><span class="metric-icon" data-icon="image"></span><p><small>Em exposição</small><strong id="exhibited">—</strong></p></div>
+      <div><span class="metric-icon" data-icon="tool"></span><p><small>Em restauração</small><strong id="restoration">—</strong></p></div>
+    </section>
+    <section aria-labelledby="catalog-title">
+      <div class="catalog-head">
+        <div><h2 id="catalog-title">Inventário</h2><p id="count" class="muted" aria-live="polite"></p></div>
+        <div class="view-switch" role="group" aria-label="Modo de visualização">
+          <button id="view-gallery" type="button" aria-pressed="true"><span data-icon="grid"></span>Galeria</button>
+          <button id="view-table" type="button" aria-pressed="false"><span data-icon="table"></span>Tabela</button>
+        </div>
+      </div>
+      <div class="filters">
+        <label class="wide">Buscar no acervo<span class="search-box"><span data-icon="search"></span><input id="search" type="search" placeholder="Identificação, peça, Thesaurus ou localização"></span></label>
+        <label>Categoria<select id="category"><option value="">Todas</option></select></label>
+        <label>Localização<select id="location"><option value="">Todas</option></select></label>
+        <label>Situação<select id="status"><option value="">Todas</option></select></label>
+        <label>Conservação<select id="condition"><option value="">Todos</option></select></label>
+        <label>Ordenar por<select id="sort"><option value="id">Identificação</option><option value="name">Nome da peça</option><option value="date">Cadastro mais recente</option></select></label>
+        <button id="clear" class="quiet" type="button">Limpar filtros</button>
+      </div>
+      <div id="items" class="items" hidden></div>
+      <div id="table-wrap" class="table-wrap" hidden><table><thead><tr><th scope="col">Identificação</th><th scope="col">Peça</th><th scope="col">Thesaurus</th><th scope="col">Categoria</th><th scope="col">Localização</th><th scope="col">Situação</th><th scope="col">Conservação</th></tr></thead><tbody id="rows"></tbody></table></div>
+      <div id="empty" class="empty">
+        <span class="empty-icon" data-icon="archive"></span>
+        <h3 id="empty-title">Carregando inventário…</h3><p id="empty-text" class="muted"></p>
+        <button id="empty-action" class="primary" type="button" hidden></button>
+      </div>
+      <nav id="pagination" class="pagination" aria-label="Páginas do inventário" hidden>
+        <button id="previous" class="secondary" type="button">Anterior</button><span id="page-label" role="status"></span><button id="next" class="secondary" type="button">Próxima</button>
+      </nav>
+    </section>
+  </main>
+</div>
+<p id="notice" class="toast" role="status"></p>
+<dialog id="viewer" class="record-dialog" aria-labelledby="record-title">
+  <div class="dialog-head">
+    <div><p id="record-id" class="eyebrow"></p><h2 id="record-title">Ficha da peça</h2></div>
+    <button id="back" class="secondary" type="button">Voltar ao acervo</button>
+  </div>
+  <div class="record-layout">
+    <div class="media-column"><div id="view-photo-stage" class="photo-stage"></div><div id="view-thumbnails" class="thumbnails"></div><p id="view-photo-message" class="note" role="status"></p></div>
+    <div class="record-content">
+      <div id="record-tabs" class="tabs" role="group" aria-label="Seções da ficha"></div>
+      <div id="record-data" class="record-data"></div>
+    </div>
+  </div>
+  <div class="actions"><button id="edit" type="button" class="primary"><span data-icon="edit"></span>Editar ficha</button></div>
+</dialog>
+<dialog id="editor" class="record-dialog" aria-labelledby="form-title">
+<form id="form" novalidate>
+  <div class="dialog-head"><div><p class="eyebrow">Ficha de catalogação</p><h2 id="form-title">Cadastrar item</h2></div><button type="button" id="close" class="secondary">Cancelar</button></div>
+  <div class="record-layout">
+    <div class="media-column"><fieldset><legend>Fotografias</legend>
+<label>Adicionar fotos da peça ou da ficha física <input id="photo-input" type="file" accept="image/jpeg,image/png" multiple aria-describedby="photo-help"></label>
+<p class="note" id="photo-help">Até 4 imagens em JPEG ou PNG, de até 2 MB cada.</p>
+<p id="photo-error" role="status"></p>
+<div id="edit-photo-stage" class="photo-stage"></div>
+<div id="gallery" class="gallery"></div>
+</fieldset>
+</div>
+    <div class="record-content">
+      <div id="edit-tabs" class="tabs" role="group" aria-label="Seções de edição"></div>
+      <div class="record-data"><fieldset data-edit-panel="id"><legend>Identificação</legend><div class="fields">
+<label><span class="required-label">Nome da peça <small>(obrigatório)</small></span> <input name="titulo" required maxlength="200"></label>
+<label><span class="required-label">Nº de identificação <small>(obrigatório)</small></span> <input name="tombo" required maxlength="80" placeholder="Ex.: E13/(6)"></label>
+<label>Localização da peça <input name="localizacao" maxlength="150" placeholder="Ex.: Estande 13 — peça nº 6"></label>
+<label>Nº de classificação (Thesaurus) <input name="thesaurus" maxlength="80" placeholder="Ex.: 06.11"></label>
+<label>Categoria <input name="categoria" maxlength="100" list="category-list"><datalist id="category-list"></datalist></label>
+<label>Coleção <input name="colecao" maxlength="120"></label>
+<label>Situação <select name="situacao"><option>A definir</option><option>Em reserva</option><option>Em exposição</option><option>Em restauração</option><option>Em empréstimo</option><option>Arquivado</option></select></label>
+</div></fieldset>
+<fieldset data-edit-panel="technical"><legend>Caracterização</legend><div class="fields">
+<label>Marca ou fabricante <input name="autoria" maxlength="150"></label>
+<label>Local de fabricação <input name="local_fabricacao" maxlength="150"></label>
+<label>Data ou período de fabricação <input name="periodo" maxlength="100" placeholder="Ex.: Início do século XX"></label>
+<label>Estado de conservação <select name="conservacao"><option>A avaliar</option><option>Muito bom</option><option>Bom</option><option>Regular</option><option>Ruim</option></select></label>
+</div></fieldset>
+<fieldset data-edit-panel="technical"><legend>Descrição</legend><div class="fields">
+<label>Material e técnica <input name="material" maxlength="200"></label>
+<label>Formato <input name="formato" maxlength="150"></label>
+<label>Cor <input name="cor" maxlength="150"></label>
+<label>Tamanho <input name="dimensoes" maxlength="150"></label>
+<label class="wide">Observações <textarea name="descricao" rows="3" maxlength="5000"></textarea></label>
+</div></fieldset>
+<fieldset data-edit-panel="acquisition"><legend>Aquisição</legend><div class="fields">
+<label>Forma de aquisição <select name="aquisicao"><option value="">Selecione</option><option>Doação</option><option>Compra</option><option>Empréstimo</option><option>Transferência</option><option>Depósito</option><option>Outra</option></select></label>
+<label>De quem? <input name="fornecedor" maxlength="250"></label>
+<label>Procedência <input name="origem" maxlength="250"></label>
+<label>Data de ingresso <input type="date" name="ingresso"></label>
+</div></fieldset>
+<fieldset data-edit-panel="context"><legend>História e contexto</legend>
+<label>História, surgimento e uso da peça <textarea name="contexto" rows="6" maxlength="6000" aria-describedby="context-help"></textarea></label>
+<p class="note" id="context-help">Campo opcional para registrar quando e por que a peça surgiu, como era usada e qual foi sua importância.</p>
+<label class="reference-upload">Arquivo de referência <input id="reference-file" name="reference-file" type="file" aria-describedby="reference-help"></label>
+<p class="note" id="reference-help">Um arquivo opcional de até 200 MB. A seleção é aplicada ao salvar a ficha.</p>
+<div class="reference-current" id="reference-current" hidden>
+<a id="reference-link" download></a>
+<label><input id="reference-remove" type="checkbox"> Remover arquivo ao salvar</label>
+</div>
+</fieldset>
+</div>
+    </div>
+  </div>
+  <p id="error" class="error" role="alert"></p>
+  <div class="actions"><button type="submit" class="primary" id="save">Salvar ficha</button></div>
+</form>
+</dialog>
+<dialog id="zoom" aria-labelledby="zoom-title">
+  <div class="dialog-head"><h2 id="zoom-title">Fotografia da peça</h2><form method="dialog"><button class="secondary">Fechar foto</button></form></div>
+  <img id="zoom-image" alt="">
+</dialog>
+</body>
+</html>
