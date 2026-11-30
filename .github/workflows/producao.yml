@@ -1,0 +1,49 @@
+name: Implantar produção deliberadamente
+on:
+  workflow_dispatch:
+    inputs:
+      confirmacao:
+        description: 'Digite IMPLANTAR PRODUCAO após a autorização'
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: cloudflare-producao
+  cancel-in-progress: false
+jobs:
+  implantar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Conferir operador e confirmação
+        env:
+          ACTOR: ${{ github.actor }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+          OPERATORS: ${{ vars.PRODUCTION_DEPLOYERS }}
+          CONFIRMATION: ${{ inputs.confirmacao }}
+        run: |
+          node -e 'const e=process.env, operators=e.OPERATORS.split(",").map(x=>x.trim().toLowerCase()).filter(Boolean); if(e.CONFIRMATION!=="IMPLANTAR PRODUCAO" || ![e.ACTOR,e.TRIGGERING_ACTOR].every(user=>operators.includes(user.toLowerCase()))) process.exit(1)'
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+      - name: Migrar e implantar no Cloudflare
+        run: npm run deploy:production
+        env:
+          DEPLOY_CONFIRMATION: ${{ inputs.confirmacao }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_WORKER_NAME: ${{ vars.CLOUDFLARE_WORKER_NAME }}
+          D1_DATABASE_ID: ${{ vars.D1_DATABASE_ID }}
+          D1_DATABASE_NAME: ${{ vars.D1_DATABASE_NAME }}
+          PUBLIC_ORIGIN: ${{ vars.PUBLIC_ORIGIN }}
+          GITHUB_OAUTH_CLIENT_ID: ${{ vars.GITHUB_OAUTH_CLIENT_ID }}
+          MEMBERS_JSON: ${{ vars.MEMBERS_JSON }}
+          R2_BUCKET_NAME: ${{ vars.R2_BUCKET_NAME }}
+          R2_AUTHORIZED: ${{ vars.R2_AUTHORIZED }}

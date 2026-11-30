@@ -1,0 +1,17 @@
+Atualização do Museu Mestre Bauer — Windows 64 bits
+
+Compatibilidade
+Este atualizador aplica o redesign ao pacote Windows em C#/.NET
+distribuído antes do redesign. A versão antiga em Go requer o pacote
+completo da versão C#/.NET.
+
+Como atualizar
+1. Se possível, baixe um backup pela versão que você já usa.
+2. Feche o catálogo.
+3. Extraia o ZIP e abra MuseuMestreBauer-Atualizar-Redesign.exe.
+4. Selecione a pasta onde está o MuseuMestreBauer.exe atual.
+5. Abra o catálogo pelo mesmo executável ou atalho de antes.
+
+O atualizador substitui somente Acervo.Server.dll e MuseuMestreBauer.dll.
+Os dados permanecem na pasta original. Se seu atalho usa -data para abrir
+um acervo em outro local, continue usando aquele mesmo atalho.

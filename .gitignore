@@ -1,0 +1,15 @@
+/release/
+/node_modules/
+/cloudflare/dist/
+/.wrangler/
+/.dev.vars*
+!/.dev.vars.example
+/.env*
+!/.env.example
+/wrangler.production.jsonc
+**/bin/
+**/obj/
+*.pdb
+**/acervo.json
+**/acervo.json.lock
+/backups/
